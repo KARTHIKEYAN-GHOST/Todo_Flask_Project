@@ -19,32 +19,6 @@
 - HTML
 - JavaScript Fetch API
 
-## Project Structure
-
-A recommended repository layout is:
-
-flask-todo-app/
-├── app.py
-├── requirements.txt
-├── .gitignore
-├── README.md
-├── routes/
-│   ├── __init__.py
-│   ├── authorization.py
-│   └── todo.py
-├── configuration/
-│   ├── mariadb_conn.py
-│   ├── users.py
-│   └── todo.py
-├── templates/
-│   ├── login.html
-│   ├── register.html
-│   └── todo.html
-└── service/
-    └── todo.py
-
-The uploaded project has these files under `project/`. You can either keep that folder and adjust the commands below, or move the application files to the repository root for a simpler layout.
-
 ## Requirements
 
 - Python 3.10 or newer (use a version supported by your installed dependencies)
