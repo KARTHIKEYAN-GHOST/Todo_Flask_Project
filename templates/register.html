@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+  <body>
+    <h3>Todo App</h3>
+    <form method="post">
+      <p>Enter your Name</p>
+      <input type="text" name="name" required />
+      <br /><br />
+      <p>Enter your Email</p>
+      <input type="text" name="email" required />
+      <br /><br />
+      <p>Enter your Password</p>
+      <input type="password" id="password" name="password" required />
+      <br /><br />
+      <p>Confirm Password</p>
+      <input type="password" id="confirm_password" name="confirm_password" required />
+      <br /><br />
+      <div>
+        <input type="submit" value="Create New User" />
+      </div>
+    </form>
+    <script>
+      const password = document.getElementById("password");
+      const confirm_password = document.getElementById("confirm_password");
+      function validate_password() {
+        if (password.value !== confirm_password.value) {
+          confirm_password.setCustomValidity("Passwords do not match");
+        } else {
+          confirm_password.setCustomValidity("");
+        }
+      } 
+      password.onchange = validate_password;
+      confirm_password.onkeyup = validate_password;
+    </script>
+  </body>
+</html>

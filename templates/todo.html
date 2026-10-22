@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Todo App</title>
+  </head>
+  <body>
+    <h1>My Todo List</h1>
+    <form id="todoForm">
+      <input type="text" id="title" placeholder="Todo title" required />
+      <textarea id="description" placeholder="Todo description"></textarea>
+      <button type="submit">Add Todo</button>
+    </form>
+    <hr />
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Description</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="todoTableBody"></tbody>
+    </table>
+    <br />
+    <a href="/logout">Log out</a>
+    <script>
+      async function loadTodos() {
+        const response = await fetch("/api/todos");
+        const data = await response.json();
+        if (!data.success) {
+          alert(data.message);
+          return;
+        }
+        const tbody = document.getElementById("todoTableBody");
+        tbody.innerHTML = "";
+        data.todos.forEach((todo) => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+                <td>
+                    <input type="text" value="${todo.Title}" id="title-${todo.Unique_id}">
+                </td>
+                <td>
+                    <input type="text" value="${todo.Description}" id="description-${todo.Unique_id}">
+                </td>
+                <td>
+                    ${todo.Completed == 1 ? "Completed" : "Not Completed"}
+                </td>
+                <td>
+                    <button onclick="editTodo(${todo.Unique_id})">Edit</button>
+                    ${todo.Completed == 0 ? `<button onclick = "completeTodo(${todo.Unique_id})">Complete</button>` : ""}
+                    <button onclick="deleteTodo(${todo.Unique_id})">Delete</button>
+                </td>
+            `;
+          tbody.appendChild(row);
+        });
+      }
+      document
+        .getElementById("todoForm")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+          const title = document.getElementById("title").value;
+          const description = document.getElementById("description").value;
+          const response = await fetch("/add", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              title: title,
+              description: description,
+            }),
+          });
+          const data = await response.json();
+          alert(data.message);
+          if (data.success) {
+            document.getElementById("todoForm").reset();
+            loadTodos();
+          }
+        });
+      async function editTodo(uniqueId) {
+        const title = document.getElementById(`title-${uniqueId}`).value;
+        const description = document.getElementById(
+          `description-${uniqueId}`,
+        ).value;
+        const response = await fetch("/edit", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            unique_id: uniqueId,
+            title: title,
+            description: description,
+          }),
+        });
+        const data = await response.json();
+        alert(data.message);
+        if (data.success) {
+          loadTodos();
+        }
+      }
+      async function completeTodo(uniqueId) {
+        const response = await fetch("/update", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            unique_id: uniqueId,
+          }),
+        });
+        const data = await response.json();
+        alert(data.message);
+        if (data.success) {
+          loadTodos();
+        }
+      }
+      async function deleteTodo(uniqueId) {
+        const confirmed = confirm("Are you sure you want to delete this todo?");
+        if (!confirmed) {
+          return;
+        }
+        const response = await fetch("/delete", {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            unique_id: uniqueId,
+          }),
+        });
+        const data = await response.json();
+        alert(data.message);
+        if (data.success) {
+          loadTodos();
+        }
+      }
+      loadTodos();
+    </script>
+  </body>
+</html>
