@@ -1,88 +1,74 @@
-## Features
+# Todo Application using Flask and MariaDB
+
+This repository contains a Flask web application with session-based user authentication and personal todo management. It separates authentication routes, todo routes, database operations, and MariaDB connection setup into different modules.
+
+## Features present in the source
 
 - User registration and login
-- Session-based authentication
-- Create todo items
-- View todo items
-- Edit todo titles and descriptions
-- Mark todo items as completed
-- Delete todo items
-- MariaDB database integration
-- Flask blueprints for separating routes
+- Password hashing and verification using Werkzeug
+- Session-based authentication with Flask-Session
+- Create, list, edit, complete, and delete todo items
+- MariaDB database access
+- Flask blueprints for authentication and todo routes
+- HTML templates for registration, login, and the todo page
+- JSON endpoints for todo operations
 
-## Tech Stack
+## Technology
 
 - Python
 - Flask
 - Flask-Session
-- MariaDB
-- HTML
-- JavaScript Fetch API
-
-## Requirements
-
-- Python 3.10 or newer (use a version supported by your installed dependencies)
+- MariaDB Python connector
 - MariaDB Server
-- `pip`
+- HTML templates and browser JavaScript Fetch API
 
-## Setup
+## Project structure
 
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
-cd YOUR_REPOSITORY
+```text
+.
+├── app.py
+├── hello.py
+├── requirements.txt
+├── routes/
+│   ├── authorization.py
+│   └── todo.py
+├── configuration/
+│   ├── mariadb_conn.py
+│   ├── users.py
+│   └── todo.py
+└── templates/
+    ├── register.html
+    ├── login.html
+    └── todo.html
 ```
 
-Replace the URL with your GitHub repository URL.
+## Prerequisites
 
-### 2. Create and activate a virtual environment
+- Python 3.10 or newer, subject to dependency compatibility
+- MariaDB Server
+- pip
 
-**Windows (PowerShell):**
+## Install
 
-```powershell
+```bash
+git clone https://github.com/KARTHIKEYAN-GHOST/Todo_Flask_Project.git
+cd Todo_Flask_Project
+
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
-
-**Windows (Command Prompt):**
-
-```bat
-python -m venv .venv
-.venv\Scripts\activate
-```
-
-**macOS / Linux:**
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 4. Configure MariaDB
+## Database configuration
 
-Start MariaDB and create a database:
+Create a MariaDB database and tables matching the columns used by `configuration/users.py` and `configuration/todo.py`. The current connection module should be checked for its expected environment variables and database settings before running.
+
+A representative schema based on the SQL statements in the application is:
 
 ```sql
 CREATE DATABASE FlaskProject;
-```
+USE FlaskProject;
 
-The application expects database tables named `User` and `Todo`. Create those tables to match the columns referenced in the source code.
-
-The source code uses these columns:
-
-- `User`: `User_id`, `Name`, `Email`, `Password`
-- `Todo`: `Unique_id`, `User_id`, `Title`, `Description`, `Completed`, `Updated_on`
-
-A possible starting schema is shown below. Review it against your existing database and adjust types or constraints as needed before running it:
-
-```sql
 CREATE TABLE User (
     User_id INT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(100) NOT NULL,
@@ -97,71 +83,37 @@ CREATE TABLE Todo (
     Description TEXT,
     Completed TINYINT(1) NOT NULL DEFAULT 0,
     Updated_on DATETIME NULL,
-    CONSTRAINT fk_todo_user
-        FOREIGN KEY (User_id) REFERENCES User(User_id)
-        ON DELETE CASCADE
+    FOREIGN KEY (User_id) REFERENCES User(User_id)
 );
 ```
 
-> Run the SQL in your own development database. If you already have tables, back them up and check their schema before applying changes.
+Treat this as a starting point, not a migration script: verify the actual SQL queries and existing database schema before creating or changing tables. Configure the database connection and Flask session secret outside source control. Never commit production credentials or a reusable secret key.
 
-### 5. Set environment variables
-
-Do not commit database passwords or Flask secret keys to GitHub. Configure these values in your terminal or deployment environment:
-
-- `DB_HOST` — database host, typically `localhost` for local development
-- `DB_USER` — MariaDB username
-- `DB_PASSWORD` — MariaDB password
-- `DB_NAME` — database name, for example `FlaskProject`
-- `FLASK_SECRET_KEY` — a long, random secret key
-
-Example for macOS / Linux:
-
-```bash
-export DB_HOST=localhost
-export DB_USER=your_database_user
-export DB_PASSWORD='your_database_password'
-export DB_NAME=FlaskProject
-export FLASK_SECRET_KEY='replace-with-a-long-random-secret'
-```
-
-Example for Windows PowerShell:
-
-```powershell
-$env:DB_HOST = "localhost"
-$env:DB_USER = "your_database_user"
-$env:DB_PASSWORD = "your_database_password"
-$env:DB_NAME = "FlaskProject"
-$env:FLASK_SECRET_KEY = "replace-with-a-long-random-secret"
-```
-
-The application code must read these environment variables; setting them alone does not change hardcoded credentials. Never use example credentials in a public or production deployment.
-
-### 6. Run the application
-
-From the directory containing `app.py`:
+## Run
 
 ```bash
 python app.py
 ```
 
-Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.
+The Flask application is configured to serve on port `5000`; open `http://127.0.0.1:5000`.
 
-The current development entry point redirects `/` to the login page. Do not run Flask's debug server in production.
-
-## Application Routes
+## Routes
 
 | Method | Route | Purpose |
 |---|---|---|
-| GET | `/` | Redirect to login |
-| GET, POST | `/register` | Display registration form / register user |
-| GET, POST | `/login` | Display login form / authenticate user |
-| GET, POST (current implementation) | `/logout` | Clear the session |
-| GET | `/todo` | Display the todo page for a logged-in user |
-| GET | `/api/todos` | Retrieve the current user's todo items |
-| POST | `/add` | Create a todo item |
-| PUT | `/edit` | Edit a todo item |
-| PUT | `/update` | Mark a todo item as completed |
-| DELETE | `/delete` | Delete a todo item |
+| GET | `/` | Redirect to the login page |
+| GET, POST | `/register` | Registration page and registration submission |
+| GET, POST | `/login` | Login page and authentication |
+| GET, POST | `/logout` | Clear the user session |
+| GET | `/todo` | Todo page for the authenticated user |
+| GET | `/api/todos` | Retrieve the current user's todo records |
+| POST | `/add` | Add a todo |
+| PUT | `/edit` | Edit a todo |
+| PUT | `/update` | Update completion state |
+| DELETE | `/delete` | Delete a todo |
 
-The API endpoints expect JSON bodies for todo operations.
+The todo API operations use JSON request bodies.
+
+## Security and deployment notes
+
+This is a learning project. Before deployment, verify that all SQL operations are parameterized, enforce ownership checks for every todo operation, configure secure session cookies and CSRF protection for browser forms, validate request payloads, and run behind a production WSGI server. Do not expose Flask debug mode in production.
